@@ -1097,3 +1097,34 @@ button:focus-visible,
     transition: none;
   }
 }
+
+/* ---- Try-it breathing exercise ---- */
+
+.try-breath {
+  background: var(--card-bg);
+  border-top: 2px solid var(--accent);
+  padding: 1.8rem 2rem 2.1rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.breath-circle {
+  width: 90px;
+  height: 90px;
+  margin: 1.3rem auto;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  animation: fb-breathe-slow 8s ease-in-out infinite;
+}
+
+@keyframes fb-breathe-slow {
+  0%, 100% { transform: scale(0.85); opacity: 0.55; }
+  50% { transform: scale(1.15); opacity: 0.9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breath-circle {
+    animation: none;
+  }
+}
