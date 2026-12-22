@@ -167,6 +167,36 @@
       return 'b';
     };
 
+    // Someone travelling rarely changes their phone or laptop's
+    // system language, so a Norwegian or Swiss visitor browsing from
+    // abroad usually still shows up as "nb-NO" or "de-CH" here even
+    // while their IP says otherwise. We only ever use this to move a
+    // visitor UP to the premium tier, never down, so it can only ever
+    // give someone a fairer price, never a worse one.
+    var PREMIUM_LANGS = [
+      'nb', 'nn', 'no', 'is', 'lb',
+      'nb-no', 'nn-no', 'is-is', 'lb-lu',
+      'de-ch', 'fr-ch', 'it-ch', 'rm-ch'
+    ];
+    var tierRank = { c: 0, b: 1, a: 2 };
+    var languageSuggestsPremium = function () {
+      var langs = (navigator.languages && navigator.languages.length)
+        ? navigator.languages
+        : [navigator.language || ''];
+      for (var i = 0; i < langs.length; i++) {
+        if (PREMIUM_LANGS.indexOf(String(langs[i]).toLowerCase()) !== -1) {
+          return true;
+        }
+      }
+      return false;
+    };
+    var combineWithLanguage = function (tier) {
+      if (languageSuggestsPremium() && tierRank['a'] > tierRank[tier]) {
+        return 'a';
+      }
+      return tier;
+    };
+
     var CACHE_KEY = 'fb-price-tier';
     var CACHE_AT_KEY = 'fb-price-tier-at';
     var CACHE_MS = 24 * 60 * 60 * 1000;
@@ -179,7 +209,7 @@
     } catch (e) {}
 
     if (cachedTier) {
-      applyTier(cachedTier);
+      applyTier(combineWithLanguage(cachedTier));
     } else {
       fetch('https://get.geojs.io/v1/ip/country.json')
         .then(function (r) {
@@ -187,7 +217,7 @@
         })
         .then(function (data) {
           var tier = tierFromCountry(data && data.country);
-          applyTier(tier);
+          applyTier(combineWithLanguage(tier));
           try {
             localStorage.setItem(CACHE_KEY, tier);
             localStorage.setItem(CACHE_AT_KEY, String(Date.now()));
