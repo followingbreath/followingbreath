@@ -1128,3 +1128,96 @@ button:focus-visible,
     animation: none;
   }
 }
+
+/* ---- Link hub (Instagram bio landing page) ---- */
+
+.linkhub {
+  max-width: 540px;
+  margin: 0 auto;
+}
+
+.linkhub-header {
+  text-align: center;
+  margin-bottom: 1.6rem;
+}
+
+.linkhub-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+}
+
+.linkhub-header h1 {
+  font-size: 1.4rem;
+  margin: 0 0 0.5rem;
+  max-width: none;
+}
+
+.linkhub-tagline {
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  max-width: 38ch;
+  margin: 0 auto;
+}
+
+.linkhub-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 1.6rem 0 2.2rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.linkhub-stats div {
+  text-align: center;
+}
+
+.linkhub-stats strong {
+  display: block;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--text);
+}
+
+.linkhub-stats span {
+  font-size: 0.72rem;
+  color: var(--text-soft);
+}
+
+a.linkhub-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 1rem;
+}
+
+a.linkhub-card h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+}
+
+a.linkhub-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-soft);
+}
+
+a.linkhub-card.linkhub-footer-card {
+  text-align: center;
+  border-top: 1px solid var(--border);
+  box-shadow: none;
+  background: transparent;
+}
+
+.linkhub-testimonials {
+  margin-bottom: 1.6rem;
+}
+
+.linkhub-testimonials .offer-card {
+  margin-bottom: 1rem;
+}
