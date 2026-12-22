@@ -133,4 +133,69 @@
       if (e.key === 'Escape') closeLightbox();
     });
   }
+
+  // ---- Region-aware pricing ----
+  // Every price on the site is shown at a default ("home") level, with
+  // optional higher ("premium") and lower ("accessible") versions in
+  // data-price-a / data-price-c on a <span class="fx-price">. We guess
+  // a visitor's country from their IP via a small, free, no-key lookup
+  // and swap the text client side. If the lookup fails, is slow, or JS
+  // doesn't run at all, everyone just sees the default price already
+  // sitting in the page, so this never breaks anything.
+  var fxEls = document.querySelectorAll('.fx-price');
+  if (fxEls.length) {
+    var PREMIUM_COUNTRIES = ['CH', 'NO', 'LI', 'IS', 'LU'];
+    var ACCESSIBLE_COUNTRIES = [
+      'IN', 'PK', 'BD', 'NP', 'LK', 'MM', 'KH', 'LA', 'VN', 'PH', 'ID', 'MN',
+      'NG', 'KE', 'ET', 'GH', 'TZ', 'UG', 'SN', 'MA', 'EG', 'TN', 'DZ',
+      'HN', 'NI', 'GT', 'SV', 'BO', 'ZW', 'ZM', 'MZ', 'MW', 'RW', 'CM',
+      'CI', 'BJ', 'BF', 'ML', 'NE', 'TD', 'MG', 'HT'
+    ];
+
+    var applyTier = function (tier) {
+      if (tier !== 'a' && tier !== 'c') return;
+      fxEls.forEach(function (el) {
+        var text = el.getAttribute('data-price-' + tier);
+        if (text) el.textContent = text;
+      });
+    };
+
+    var tierFromCountry = function (cc) {
+      if (!cc) return 'b';
+      if (PREMIUM_COUNTRIES.indexOf(cc) !== -1) return 'a';
+      if (ACCESSIBLE_COUNTRIES.indexOf(cc) !== -1) return 'c';
+      return 'b';
+    };
+
+    var CACHE_KEY = 'fb-price-tier';
+    var CACHE_AT_KEY = 'fb-price-tier-at';
+    var CACHE_MS = 24 * 60 * 60 * 1000;
+    var cachedTier = null;
+    try {
+      var at = parseInt(localStorage.getItem(CACHE_AT_KEY) || '0', 10);
+      if (at && Date.now() - at < CACHE_MS) {
+        cachedTier = localStorage.getItem(CACHE_KEY);
+      }
+    } catch (e) {}
+
+    if (cachedTier) {
+      applyTier(cachedTier);
+    } else {
+      fetch('https://get.geojs.io/v1/ip/country.json')
+        .then(function (r) {
+          return r.json();
+        })
+        .then(function (data) {
+          var tier = tierFromCountry(data && data.country);
+          applyTier(tier);
+          try {
+            localStorage.setItem(CACHE_KEY, tier);
+            localStorage.setItem(CACHE_AT_KEY, String(Date.now()));
+          } catch (e) {}
+        })
+        .catch(function () {
+          // Lookup failed: leave the default prices already in the page.
+        });
+    }
+  }
 })();
